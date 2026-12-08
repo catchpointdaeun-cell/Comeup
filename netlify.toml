@@ -1,0 +1,27 @@
+[build]
+  publish = "dist"
+  command = "npm run build"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/gemini/ocr-record"
+  to = "/.netlify/functions/ocr-record"
+  status = 200
+
+[[redirects]]
+  from = "/api/gemini/feedback"
+  to = "/.netlify/functions/feedback"
+  status = 200
+
+[[redirects]]
+  from = "/api/gemini/spellcheck"
+  to = "/.netlify/functions/spellcheck"
+  status = 200
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

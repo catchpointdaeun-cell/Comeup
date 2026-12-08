@@ -1,0 +1,4 @@
+/api/gemini/ocr-record /.netlify/functions/ocr-record 200
+/api/gemini/feedback /.netlify/functions/feedback 200
+/api/gemini/spellcheck /.netlify/functions/spellcheck 200
+/* /index.html 200

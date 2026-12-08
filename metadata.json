@@ -1,0 +1,10 @@
+{
+  "name": "Comeup 행사 체험형 프로그램",
+  "description": "",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

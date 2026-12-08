@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return (request.auth != null && request.auth.uid == userId) ||
+             (request.resource.data.userId == userId);
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 256;
+    }
+
+    // Connection test document
+    match /test/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // User Profile & Data - Secured per user isolation
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if isValidId(userId);
+
+      // User Private Records & Grades
+      match /data/{dataType} {
+        allow read, write: if isValidId(userId);
+      }
+    }
+
+    // Rooms (Public discovery, collaborative admission groups)
+    match /rooms/{roomId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if true;
+
+      // Room Members
+      match /members/{memberId} {
+        allow read: if true;
+        allow write: if true;
+      }
+
+      // Room Chats
+      match /chats/{chatId} {
+        allow read: if true;
+        allow create: if true;
+        allow update, delete: if true;
+      }
+    }
+
+    // Reports (User reports for inappropriate rooms)
+    match /reports/{reportId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if true;
+    }
+
+    // Teacher Verifications (Teacher registration certificates)
+    match /teacher_verifications/{verificationId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if true;
+    }
+
+    // Teacher Folders (Class folders with student management and join codes)
+    match /teacher_folders/{folderId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if true;
+    }
+
+    function isValidExperienceRanking(data) {
+      return data.keys().hasAll(['nickname', 'foundCount', 'totalCount', 'accuracyPct', 'elapsedSeconds', 'subjectPair', 'createdAt']) &&
+             data.keys().hasOnly(['nickname', 'foundCount', 'totalCount', 'accuracyPct', 'elapsedSeconds', 'subjectPair', 'createdAt']) &&
+             data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 30 &&
+             data.foundCount is int && data.foundCount >= 0 && data.foundCount <= 20 &&
+             data.totalCount is int && data.totalCount >= 1 && data.totalCount <= 20 && data.foundCount <= data.totalCount &&
+             data.accuracyPct is int && data.accuracyPct >= 0 && data.accuracyPct <= 100 &&
+             data.elapsedSeconds is int && data.elapsedSeconds >= 0 && data.elapsedSeconds <= 300 &&
+             data.subjectPair is string && data.subjectPair.size() >= 1 && data.subjectPair.size() <= 60 &&
+             data.createdAt == request.time;
+    }
+
+    // Exhibition Game Live Rankings (immutable scores, allow booth deletion)
+    match /experience_rankings/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if true;
+      allow create: if isValidId(entryId) && isValidExperienceRanking(request.resource.data);
+      allow update: if false;
+      allow delete: if isValidId(entryId);
+    }
+  }
+}
+

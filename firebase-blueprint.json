@@ -1,0 +1,202 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile with custom display name and avatar",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "customId": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 500000 },
+        "shareGrades": { "type": "boolean" },
+        "joinedRoomId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["student", "teacher", "admin"] },
+        "isTeacher": { "type": "boolean" },
+        "teacherVerificationStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "revoked"] },
+        "teacherRevokeReason": { "type": "string", "maxLength": 1000 },
+        "teacherProofUrl": { "type": "string", "maxLength": 2000000 },
+        "teacherProofFileName": { "type": "string", "maxLength": 200 },
+        "teacherRequestedAt": { "type": "string" },
+        "teacherReviewedAt": { "type": "string" },
+        "authProvider": { "type": "string", "enum": ["email", "google"] },
+        "emailLower": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId", "customId"]
+    },
+    "UserRecordData": {
+      "title": "UserRecordData",
+      "description": "Student record evaluation content and grades",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "recordsData": { "type": "object" },
+        "allGradesData": { "type": "object" },
+        "byteCalcMode": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["userId"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Study and admission group room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 100 },
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string", "maxLength": 50 },
+        "hasPassword": { "type": "boolean" },
+        "password": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string" },
+        "memberCount": { "type": "number" }
+      },
+      "required": ["id", "name", "category", "creatorId", "creatorName"]
+    },
+    "RoomMember": {
+      "title": "RoomMember",
+      "description": "Member inside a room with grade details",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "customId": { "type": "string", "maxLength": 50 },
+        "avatarUrl": { "type": "string", "maxLength": 500000 },
+        "shareGrades": { "type": "boolean" },
+        "joinedRoomId": { "type": "string" },
+        "gpa1": { "type": "number" },
+        "gpa2": { "type": "number" },
+        "gpa3": { "type": "number" },
+        "gpa1_5": { "type": "number" },
+        "gpa2_5": { "type": "number" },
+        "gpa3_5": { "type": "number" },
+        "joinedAt": { "type": "string" }
+      },
+      "required": ["userId", "customId"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Chat message sent in a room",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "roomId": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string", "maxLength": 50 },
+        "senderAvatar": { "type": "string", "maxLength": 500000 },
+        "text": { "type": "string", "maxLength": 1000 },
+        "emoticonUrl": { "type": "string", "maxLength": 500 },
+        "readBy": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["roomId", "senderId", "senderName", "text"]
+    },
+    "RoomReport": {
+      "title": "RoomReport",
+      "description": "User report for inappropriate group rooms",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "schoolName": { "type": "string", "maxLength": 100 },
+        "roomName": { "type": "string", "maxLength": 100 },
+        "roomId": { "type": "string" },
+        "reason": { "type": "string", "maxLength": 2000 },
+        "imageUrl": { "type": "string", "maxLength": 500000 },
+        "reporterId": { "type": "string" },
+        "reporterName": { "type": "string", "maxLength": 50 },
+        "createdAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "resolved", "dismissed"] }
+      },
+      "required": ["schoolName", "roomName", "reason", "reporterId", "reporterName"]
+    },
+    "TeacherVerificationRequest": {
+      "title": "TeacherVerificationRequest",
+      "description": "Teacher certificate and employment verification submission",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "customId": { "type": "string", "maxLength": 50 },
+        "proofUrl": { "type": "string", "maxLength": 2000000 },
+        "fileName": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "revoked"] },
+        "revokeReason": { "type": "string", "maxLength": 1000 },
+        "reviewedAt": { "type": "string" },
+        "reviewedBy": { "type": "string" }
+      },
+      "required": ["userId", "email", "customId", "proofUrl", "status"]
+    },
+    "TeacherClassFolder": {
+      "title": "TeacherClassFolder",
+      "description": "Teacher class folder for managing student records and grades",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "teacherName": { "type": "string", "maxLength": 50 },
+        "name": { "type": "string", "maxLength": 100 },
+        "joinCode": { "type": "string", "maxLength": 20 },
+        "createdAt": { "type": "string" },
+        "studentIds": { "type": "array", "items": { "type": "string" } },
+        "students": { "type": "array", "items": { "type": "object" } }
+      },
+      "required": ["id", "teacherId", "teacherName", "name", "joinCode"]
+    },
+    "ExperienceRanking": {
+      "title": "ExperienceRanking",
+      "description": "Real-time exhibition booth game score and ranking entry",
+      "type": "object",
+      "properties": {
+        "nickname": { "type": "string", "maxLength": 30 },
+        "foundCount": { "type": "number" },
+        "totalCount": { "type": "number" },
+        "accuracyPct": { "type": "number" },
+        "elapsedSeconds": { "type": "number" },
+        "subjectPair": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["nickname", "foundCount", "totalCount", "accuracyPct", "elapsedSeconds", "subjectPair", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile information"
+    },
+    "/users/{userId}/data/records": {
+      "schema": { "$ref": "#/entities/UserRecordData" },
+      "description": "User student records and grades state"
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Study group rooms"
+    },
+    "/rooms/{roomId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/RoomMember" },
+      "description": "Room member grade summaries"
+    },
+    "/rooms/{roomId}/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Room real-time chat messages"
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/RoomReport" },
+      "description": "Room reports for administrative review"
+    },
+    "/teacher_verifications/{verificationId}": {
+      "schema": { "$ref": "#/entities/TeacherVerificationRequest" },
+      "description": "Teacher verification requests reviewed by administrator"
+    },
+    "/teacher_folders/{folderId}": {
+      "schema": { "$ref": "#/entities/TeacherClassFolder" },
+      "description": "Teacher class folders with student enrollments"
+    },
+    "/experience_rankings/{entryId}": {
+      "schema": { "$ref": "#/entities/ExperienceRanking" },
+      "description": "Exhibition game live rankings"
+    }
+  }
+}
